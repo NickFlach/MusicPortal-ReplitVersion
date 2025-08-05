@@ -32,7 +32,7 @@ class ReplitStorageService {
 
     try {
       // Initialize client for user's bucket
-      const client = new Client(bucketId);
+      const client = new Client();
       
       this.clients.set(bucketId, client);
       console.log(`Initialized Replit Object Storage client for bucket: ${bucketId}`);
@@ -91,7 +91,7 @@ class ReplitStorageService {
       // Upload file to Replit Object Storage
       const uploadResult = await client.uploadFromBytes(storageKey, file);
       
-      if (!uploadResult.success) {
+      if (!uploadResult.ok) {
         throw new Error(`Upload failed: ${uploadResult.error?.message || 'Unknown error'}`);
       }
 
@@ -126,18 +126,18 @@ class ReplitStorageService {
       
       // Check if file exists
       const existsResult = await client.exists(storageKey);
-      if (!existsResult.success || !existsResult.result) {
+      if (!existsResult.ok || !existsResult.value) {
         throw new Error(`File not found: ${storageKey}`);
       }
 
       // Download file as bytes
       const downloadResult = await client.downloadAsBytes(storageKey);
       
-      if (!downloadResult.success) {
+      if (!downloadResult.ok) {
         throw new Error(`Download failed: ${downloadResult.error?.message || 'Unknown error'}`);
       }
 
-      const fileData = downloadResult.result[0]; // Get the Buffer from the result array
+      const fileData = downloadResult.value[0]; // Get the Buffer from the result array
       
       console.log('Replit Object Storage download successful:', {
         storageKey,
@@ -159,11 +159,11 @@ class ReplitStorageService {
       const client = await this.getUserClient(userAddress);
       const listResult = await client.list({ prefix: 'music/' });
       
-      if (!listResult.success) {
+      if (!listResult.ok) {
         throw new Error(`Failed to list files: ${listResult.error?.message || 'Unknown error'}`);
       }
       
-      return listResult.result.map((file: any) => file.key);
+      return listResult.value.map((file: any) => file.key);
     } catch (error) {
       console.error('Error listing user files:', error);
       throw new Error(`Failed to list files: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -184,14 +184,14 @@ class ReplitStorageService {
       
       // Check if file exists before trying to delete
       const existsResult = await client.exists(storageKey);
-      if (!existsResult.success || !existsResult.result) {
+      if (!existsResult.ok || !existsResult.value) {
         console.warn(`File not found for deletion: ${storageKey}`);
         return;
       }
 
       const deleteResult = await client.delete(storageKey);
       
-      if (!deleteResult.success) {
+      if (!deleteResult.ok) {
         throw new Error(`Delete failed: ${deleteResult.error?.message || 'Unknown error'}`);
       }
       
@@ -209,7 +209,7 @@ class ReplitStorageService {
     try {
       const client = await this.getUserClient(userAddress);
       const existsResult = await client.exists(storageKey);
-      return existsResult.success && existsResult.result;
+      return existsResult.ok && existsResult.value;
     } catch (error) {
       console.error('Error checking file existence:', error);
       return false;
