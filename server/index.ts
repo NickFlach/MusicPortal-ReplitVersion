@@ -84,7 +84,7 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 const startServer = async (retryCount = 0) => {
   const maxRetries = 3;
   const basePort = 5000;
-  const port = basePort + (retryCount * 100);
+  const port = basePort;
 
   try {
     const server = createServer(app);
@@ -169,9 +169,15 @@ const startServer = async (retryCount = 0) => {
           resolve();
         })
         .once('error', (err: NodeJS.ErrnoException) => {
-          if (err.code === 'EADDRINUSE' && retryCount < maxRetries) {
-            server.close();
-            startServer(retryCount + 1);
+          if (err.code === 'EADDRINUSE') {
+            console.log(`Port ${port} is in use, terminating existing process...`);
+            // Kill any process using port 5000
+            const { exec } = require('child_process');
+            exec(`pkill -f "port.*5000" || lsof -ti :5000 | xargs kill -9 || true`, () => {
+              setTimeout(() => {
+                startServer(retryCount + 1);
+              }, 1000);
+            });
           } else {
             reject(err);
           }
