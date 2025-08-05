@@ -21,6 +21,32 @@ const router = Router();
 // Initialize RAG translator with our existing translations
 ragTranslator.initializeStore(messages);
 
+// Health check endpoint for AI system status
+router.get("/health", (req, res) => {
+  try {
+    const aiEnabled = !!(process.env.OPENAI_API_KEY || process.env.XAI_API_KEY);
+    const systemStatus = {
+      aiEnabled,
+      timestamp: new Date().toISOString(),
+      status: aiEnabled ? "active" : "fallback",
+      capabilities: {
+        musicAnalysis: aiEnabled,
+        contextualTranslation: aiEnabled,
+        dimensionalProcessing: aiEnabled
+      }
+    };
+    
+    res.json(systemStatus);
+  } catch (error) {
+    console.error("Error checking AI health:", error);
+    res.status(500).json({ 
+      aiEnabled: false, 
+      status: "error",
+      error: "Health check failed"
+    });
+  }
+});
+
 // Update translation endpoint
 router.post('/translate', async (req, res) => {
   try {
