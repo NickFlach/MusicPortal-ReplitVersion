@@ -10,6 +10,7 @@ import translationRouter from './routes/translation';
 import lumiraRouter from './routes/lumira';
 import radioRouter from './routes/radio';
 import apiRouter from './routes/api'; // Add new API router import
+import storageRouter from './routes/storage'; // Add Replit Object Storage router
 
 export function registerRoutes(app: Express) {
   const httpServer = createServer(app);
@@ -59,6 +60,7 @@ export function registerRoutes(app: Express) {
   // Remove NEOFS router registration
   app.use('/api/radio', radioRouter);
   app.use('/api/v1', apiRouter); // Register new API router
+  app.use('/api/storage', storageRouter); // Register Replit Object Storage router
 
   return httpServer;
 }

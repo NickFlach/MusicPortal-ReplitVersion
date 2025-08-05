@@ -30,7 +30,12 @@ export const songs = pgTable("songs", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   artist: text("artist"),
-  ipfsHash: text("ipfs_hash").notNull(),
+  ipfsHash: text("ipfs_hash"), // Keep for backward compatibility, make nullable
+  storageKey: text("storage_key"), // New field for Replit Object Storage
+  bucketId: text("bucket_id"), // User's bucket ID
+  fileName: text("file_name"), // Original file name
+  fileSize: integer("file_size"), // File size in bytes
+  mimeType: text("mime_type"), // File MIME type
   uploadedBy: text("uploaded_by").references(() => users.address),
   createdAt: timestamp("created_at").defaultNow(),
   votes: integer("votes").default(0),

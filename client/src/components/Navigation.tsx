@@ -1,19 +1,19 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { Map, BarChart2, Heart } from "lucide-react";
+import { Map, BarChart2, Heart, Cloud } from "lucide-react";
 import { useCallback } from "react";
 import { apiRequest } from "@/lib/queryClient";
 import { useAccount } from "wagmi";
 import { useToast } from "@/hooks/use-toast";
 import { useDimensionalTranslation } from "@/contexts/LocaleContext";
-import { useMusicPlayer } from "@/contexts/MusicPlayerContext";
+
 
 export function Navigation() {
   const [location, setLocation] = useLocation();
   const { address } = useAccount();
   const { toast } = useToast();
   const { t } = useDimensionalTranslation();
-  const { isSynced } = useMusicPlayer();
+
 
   const requestLocation = useCallback(async (e: React.MouseEvent) => {
     const hasLocationPermission = localStorage.getItem('location-permission');
@@ -60,6 +60,16 @@ export function Navigation() {
   }, [address, setLocation, toast, t]);
 
   const links = [
+    {
+      href: "/storage",
+      label: (
+        <span className="flex items-center gap-2">
+          <Cloud className="h-4 w-4" />
+          {t('nav.storage')}
+        </span>
+      ),
+      show: location !== '/storage'
+    },
     {
       href: "/map",
       label: (
@@ -111,17 +121,15 @@ export function Navigation() {
         </Link>
       ))}
 
-      {isSynced && (
-        <a
-          href="https://app.pitchforks.social"
-          target="_blank"
-          rel="noopener noreferrer" 
-          className="text-sm transition-colors hover:text-primary flex items-center gap-2"
-          title="Visit Pitchforks"
-        >
-          <span className="text-xl animate-pulse">☠️</span>
-        </a>
-      )}
+      <a
+        href="https://app.pitchforks.social"
+        target="_blank"
+        rel="noopener noreferrer" 
+        className="text-sm transition-colors hover:text-primary flex items-center gap-2"
+        title="Visit Pitchforks"
+      >
+        <span className="text-xl animate-pulse">☠️</span>
+      </a>
     </nav>
   );
 }

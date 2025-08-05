@@ -53,7 +53,9 @@ router.get("/recent", async (req, res) => {
           uploadedBy: item.song!.uploadedBy,
           createdAt: item.song!.createdAt?.toISOString() ?? null,
           votes: item.song!.votes || 0, // Ensure we don't send undefined or null
-          storageType: item.song!.ipfsHash ? 'ipfs' : 'ipfs' // Derive storage type - defaulting to ipfs if no hash
+          storageType: item.song!.storageKey ? 'replit' : item.song!.ipfsHash ? 'ipfs' : 'ipfs', // Derive storage type
+          storageKey: item.song!.storageKey,
+          bucketId: item.song!.bucketId
         }])).values()
     );
 
@@ -125,7 +127,13 @@ router.get("/library", async (req, res) => {
         ...song,
         createdAt: song.createdAt?.toISOString() ?? null,
         loves: total,
-        isLoved: !!userLove
+        isLoved: !!userLove,
+        storageType: song.storageKey ? 'replit' : song.ipfsHash ? 'ipfs' : 'ipfs',
+        storageKey: song.storageKey,
+        bucketId: song.bucketId,
+        fileName: song.fileName,
+        fileSize: song.fileSize,
+        mimeType: song.mimeType
       };
     }));
 
@@ -190,20 +198,30 @@ router.post("/play/:id", async (req, res) => {
   }
 });
 
-// Upload new song
+// Upload new song (supports both IPFS and Replit Object Storage)
 router.post("/", async (req, res) => {
-  const { title, artist, ipfsHash } = req.body;
+  const { title, artist, ipfsHash, storageKey, bucketId, fileName, fileSize, mimeType } = req.body;
   const uploadedBy = req.headers['x-wallet-address'] as string;
 
   if (!uploadedBy) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
+  // Ensure we have either IPFS hash or Replit storage key
+  if (!ipfsHash && !storageKey) {
+    return res.status(400).json({ message: "Either IPFS hash or storage key is required" });
+  }
+
   try {
     const [newSong] = await db.insert(songs).values({
       title,
       artist,
-      ipfsHash,
+      ipfsHash: ipfsHash || null,
+      storageKey: storageKey || null,
+      bucketId: bucketId || null,
+      fileName: fileName || null,
+      fileSize: fileSize || null,
+      mimeType: mimeType || null,
       uploadedBy: uploadedBy.toLowerCase(),
     }).returning();
 
@@ -217,7 +235,9 @@ router.post("/", async (req, res) => {
           title,
           artist,
           uploadedBy: uploadedBy.toLowerCase(),
-          ipfsHash,
+          ipfsHash: ipfsHash || null,
+          storageKey: storageKey || null,
+          storageType: storageKey ? 'replit' : 'ipfs',
           createdAt: new Date()
         },
         metadata: {
@@ -443,6 +463,46 @@ router.get("/map", async (req, res) => {
       error: 'Failed to fetch map data',
       details: error instanceof Error ? error.message : 'Unknown error'
     });
+  }
+});
+
+// Get user's library (unified from both storage systems)
+router.get("/library", async (req, res) => {
+  const walletAddress = req.headers['x-wallet-address'] as string;
+
+  if (!walletAddress) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  try {
+    // Get all songs uploaded by this user from both storage systems
+    const userSongs = await db.query.songs.findMany({
+      where: eq(songs.uploadedBy, walletAddress.toLowerCase()),
+      orderBy: desc(songs.createdAt),
+    });
+
+    // Format response to include storage type information
+    const formattedSongs = userSongs.map(song => ({
+      id: song.id,
+      title: song.title,
+      artist: song.artist,
+      name: song.fileName || `${song.title}.mp3`,
+      hash: song.ipfsHash,
+      storageKey: song.storageKey,
+      bucketId: song.bucketId,
+      fileName: song.fileName,
+      fileSize: song.fileSize || 0,
+      mimeType: song.mimeType || 'audio/mpeg',
+      size: song.fileSize || 0,
+      type: song.mimeType || 'audio/mpeg',
+      uploadedAt: song.createdAt,
+      storageType: song.storageKey ? 'replit' : 'ipfs',
+    }));
+
+    res.json(formattedSongs);
+  } catch (error) {
+    console.error("Failed to get user library:", error);
+    res.status(500).json({ message: "Failed to get user library" });
   }
 });
 

@@ -11,6 +11,7 @@ import Treasury from "@/pages/Treasury";
 import Admin from "@/pages/Admin";
 import Map from "@/pages/Map";
 import Landing from "@/pages/Landing";
+import Storage from "@/pages/Storage";
 import { useAccount } from 'wagmi';
 import { MusicPlayerProvider } from "@/contexts/MusicPlayerContext";
 import { MusicSyncProvider } from "@/contexts/MusicSyncContext";
@@ -107,6 +108,9 @@ function Router() {
       </Route>
       <Route path="/admin">
         <ProtectedRoute component={Admin} />
+      </Route>
+      <Route path="/storage">
+        <ProtectedRoute component={Storage} />
       </Route>
       <Route path="/map">
         <ProtectedRoute component={Map} />

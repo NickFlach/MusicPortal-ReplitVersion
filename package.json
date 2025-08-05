@@ -49,6 +49,7 @@
     "@react-google-maps/api": "^2.20.5",
     "@react-three/drei": "^9.121.5",
     "@react-three/fiber": "^8.17.14",
+    "@replit/object-storage": "^1.0.0",
     "@replit/vite-plugin-shadcn-theme-json": "^0.0.4",
     "@rollup/plugin-node-resolve": "^16.0.0",
     "@tanstack/react-query": "^5.60.5",

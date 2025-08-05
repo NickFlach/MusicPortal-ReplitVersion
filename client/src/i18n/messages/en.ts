@@ -60,6 +60,7 @@ const translations = {
   'nav.treasury': 'Treasury',
   'nav.admin': 'Admin',
   'nav.lumira': 'Analytics',
+  'nav.storage': 'Storage',
 
   // Tour and dimensional translations - existing
   'tour.welcome': 'Welcome to Ninja-Portal! I\'ll be your guide.',

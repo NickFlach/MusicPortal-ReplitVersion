@@ -3,12 +3,17 @@ import { useQuery } from "@tanstack/react-query";
 import { playlistManager } from "@/lib/playlist";
 import { useAccount } from 'wagmi';
 import { getFileBuffer } from '@/lib/storage';
+import { downloadFileFromReplit } from '@/lib/replit-storage';
 
 interface Track {
   id: number;
-  ipfsHash: string;
+  ipfsHash?: string;
+  storageKey?: string;
+  bucketId?: string;
   title: string;
   artist: string;
+  uploadedBy?: string;
+  storageType?: 'ipfs' | 'replit';
 }
 
 interface MusicPlayerContextType {
@@ -152,9 +157,9 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
         await audioContextRef.current.resume();
       }
 
-      // Handle the case of null or empty ipfsHash - use silent audio for system tracks
-      if (!track.ipfsHash) {
-        console.log('Track has no IPFS hash, using silent audio fallback');
+      // Handle the case of null or empty storage references - use silent audio for system tracks
+      if (!track.ipfsHash && !track.storageKey) {
+        console.log('Track has no storage reference, using silent audio fallback');
         
         // Create a short silent audio buffer
         const audioContext = audioContextRef.current;
@@ -223,10 +228,18 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
         return;
       }
 
-      console.log('Fetching audio data for track:', track.ipfsHash);
+      let audioData: ArrayBuffer;
 
-      // Get audio data from IPFS
-      const audioData = await getFileBuffer(track.ipfsHash);
+      // Handle both storage types
+      if (track.storageKey && track.uploadedBy) {
+        console.log('Fetching audio data from Replit Object Storage:', track.storageKey);
+        audioData = await downloadFileFromReplit(track.uploadedBy, track.storageKey);
+      } else if (track.ipfsHash) {
+        console.log('Fetching audio data from IPFS:', track.ipfsHash);
+        audioData = await getFileBuffer(track.ipfsHash);
+      } else {
+        throw new Error('No valid storage reference found');
+      }
 
       if (!audioData) {
         throw new Error('Failed to fetch audio data');
