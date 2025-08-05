@@ -70,6 +70,7 @@ export function setupWebSocket(wss: WebSocketServer) {
     };
 
     // Add client to our tracking
+    clients.set(ws, clientInfo);
     addClient(ws, clientInfo);
     updateLeaderStatus();
 
@@ -255,8 +256,9 @@ export function setupWebSocket(wss: WebSocketServer) {
     });
 
     ws.on('close', (code, reason) => {
-      console.log('Client disconnected:', code, reason.toString());
+      console.log('Client disconnected:', code);
       wsHealthService.removeConnection(ws);
+      clients.delete(ws);  // Remove from local tracking
       removeClient(ws);
       updateLeaderStatus();
       broadcastClientStats();

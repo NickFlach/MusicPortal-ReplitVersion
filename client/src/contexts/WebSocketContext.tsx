@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useAccount } from 'wagmi';
-import SecureWebSocket from '@/lib/websocket';
+import StableWebSocket from '@/lib/stable-websocket';
 
 interface WebSocketContextType {
-  socket: SecureWebSocket | null;
+  socket: StableWebSocket | null;
   isConnected: boolean;
   connectionQuality: number;
   dimensionalLatency: number;
@@ -27,12 +27,12 @@ export const useWebSocket = () => {
 };
 
 export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [socket, setSocket] = useState<SecureWebSocket | null>(null);
+  const [socket, setSocket] = useState<StableWebSocket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [connectionQuality, setConnectionQuality] = useState(1);
   const [dimensionalLatency, setDimensionalLatency] = useState(0);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout>();
-  const socketRef = useRef<SecureWebSocket | null>(null);
+  const socketRef = useRef<StableWebSocket | null>(null);
   const { address } = useAccount();
   
   // Keep a ref to the current socket to avoid closure issues
@@ -60,7 +60,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const wsUrl = `${protocol}//${window.location.host}/ws`;
 
       console.log('Connecting to WebSocket:', wsUrl);
-      const ws = new SecureWebSocket(wsUrl);
+      const ws = new StableWebSocket(wsUrl);
 
       ws.onMessage((data) => {
         try {

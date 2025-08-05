@@ -15,8 +15,8 @@ class SecureWebSocket {
   private lastPongTime: number = 0;
   public reconnectAttempts = 0;
   private readonly MAX_RECONNECT_ATTEMPTS = 5;
-  private readonly PING_INTERVAL = 15000; // 15 seconds
-  private readonly PONG_TIMEOUT = 10000; // 10 seconds
+  private readonly PING_INTERVAL = 60000; // 60 seconds
+  private readonly PONG_TIMEOUT = 30000; // 30 seconds
 
   constructor(url: string) {
     console.log('Initializing SecureWebSocket with URL:', url);
