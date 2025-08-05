@@ -89,9 +89,9 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setSocket(null);
         setConnectionQuality(0);
 
-        // Attempt to reconnect with exponential backoff
+        // Attempt to reconnect with longer delays to reduce churn
         if (!reconnectTimeoutRef.current) {
-          const delay = Math.min(1000 * Math.pow(2, ws.reconnectAttempts || 0), 30000);
+          const delay = 5000; // Fixed 5 second delay
           console.log(`Attempting reconnect in ${delay}ms`);
 
           reconnectTimeoutRef.current = setTimeout(() => {

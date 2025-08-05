@@ -10,7 +10,7 @@ import Home from "@/pages/Home";
 import Treasury from "@/pages/Treasury";
 import Admin from "@/pages/Admin";
 import Map from "@/pages/Map";
-import Landing from "@/pages/Landing";
+import SimpleLanding from "@/pages/SimpleLanding";
 import Storage from "@/pages/Storage";
 import { useAccount } from 'wagmi';
 import { MusicPlayerProvider } from "@/contexts/MusicPlayerContext";
@@ -98,7 +98,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/">
-        <PublicRoute component={Landing} />
+        <PublicRoute component={SimpleLanding} />
       </Route>
       <Route path="/home">
         <ProtectedRoute component={Home} />

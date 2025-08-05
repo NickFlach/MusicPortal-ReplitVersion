@@ -12,8 +12,8 @@ interface ConnectionHealth {
 class WebSocketHealthService extends EventEmitter {
   private connections: Map<WebSocket, ConnectionHealth>;
   private heartbeatInterval: NodeJS.Timeout | null;
-  private readonly HEARTBEAT_INTERVAL = 1000; // 1 second
-  private readonly MAX_MISSED_HEARTBEATS = 3;
+  private readonly HEARTBEAT_INTERVAL = 30000; // 30 seconds
+  private readonly MAX_MISSED_HEARTBEATS = 6;
 
   constructor() {
     super();
@@ -40,7 +40,7 @@ class WebSocketHealthService extends EventEmitter {
     for (const [ws, health] of this.connections.entries()) {
       if (ws.readyState === WebSocket.OPEN) {
         // Send ping if we haven't received a pong recently
-        if (now - health.lastPong > this.HEARTBEAT_INTERVAL) {
+        if (now - health.lastPong > this.HEARTBEAT_INTERVAL * 2) {
           health.lastPing = now;
           health.missedHeartbeats++;
           
